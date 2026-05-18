@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiApp1.Views.RegisterPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Background}">
+    <ScrollView>
+        <Grid Padding="30" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="15">
+                <Label Text="Xtify" Style="{StaticResource Headline}" HorizontalOptions="Center" TextColor="{StaticResource Primary}" />
+                <Label Text="Create your account" Style="{StaticResource Subhead}" HorizontalOptions="Center" TextColor="{StaticResource OnSurface}" />
+                <Entry Placeholder="Full Name" Text="{Binding FullName}" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource OnSurface}" PlaceholderColor="{StaticResource SecondaryText}" />
+                <Entry Placeholder="Username" Text="{Binding Username}" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource OnSurface}" PlaceholderColor="{StaticResource SecondaryText}" />
+                <Entry Placeholder="Email" Text="{Binding Email}" Keyboard="Email" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource OnSurface}" PlaceholderColor="{StaticResource SecondaryText}" />
+                <Entry Placeholder="Password" Text="{Binding Password}" IsPassword="True" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource OnSurface}" PlaceholderColor="{StaticResource SecondaryText}" />
+                <Entry Placeholder="Confirm Password" Text="{Binding ConfirmPassword}" IsPassword="True" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource OnSurface}" PlaceholderColor="{StaticResource SecondaryText}" />
+                <HorizontalStackLayout Spacing="10">
+                    <CheckBox IsChecked="{Binding IsArtistRegistration}" Color="{StaticResource Primary}" />
+                    <VerticalStackLayout Spacing="0">
+                        <Label Text="Register as certified artist" TextColor="{StaticResource OnSurface}" />
+                        <Label Text="Enable the verified checkmark for musician accounts." FontSize="12" TextColor="{StaticResource SecondaryText}" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+                <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNullOrEmpty}}" />
+                <Button Text="Create Account" Command="{Binding RegisterCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" Style="{StaticResource PrimaryButton}" />
+                <Label HorizontalOptions="Center">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Already have an account? " />
+                            <Span Text="Sign in" TextColor="{StaticResource Primary}" TextDecorations="Underline">
+                                <Span.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding GoToLoginCommand}" />
+                                </Span.GestureRecognizers>
+                            </Span>
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiApp1.Views.LoginPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Background}">
+    <Grid Padding="30" VerticalOptions="Center">
+        <VerticalStackLayout Spacing="20">
+            <Label Text="Xtify" Style="{StaticResource Headline}" HorizontalOptions="Center" TextColor="{StaticResource Primary}" />
+            <Label Text="Welcome back" Style="{StaticResource Subhead}" HorizontalOptions="Center" TextColor="{StaticResource OnSurface}" />
+            <Entry Placeholder="Email" Text="{Binding Email}" Keyboard="Email" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource OnSurface}" PlaceholderColor="{StaticResource SecondaryText}" />
+            <Entry Placeholder="Password" Text="{Binding Password}" IsPassword="True" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource OnSurface}" PlaceholderColor="{StaticResource SecondaryText}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNullOrEmpty}}" />
+            <Button Text="Sign in" Command="{Binding LoginCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" Style="{StaticResource PrimaryButton}" />
+            <Button Text="Continue without account"
+                    Command="{Binding ContinueAsGuestCommand}"
+                    BackgroundColor="{StaticResource Surface}"
+                    TextColor="{StaticResource OnSurface}" />
+            <Label HorizontalOptions="Center">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="Don't have an account? " />
+                        <Span Text="Sign up" TextColor="{StaticResource Primary}" TextDecorations="Underline">
+                            <Span.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToRegisterCommand}" />
+                            </Span.GestureRecognizers>
+                        </Span>
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

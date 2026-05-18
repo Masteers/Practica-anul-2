@@ -1,26 +1,640 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp1.MainPage"
-             Title="Player Local">
-    <Grid RowDefinitions="Auto,*,Auto" Padding="10">
-        <Button Grid.Row="0" Text="📁 Adaugă melodie MP3" Command="{Binding PickSongCommand}" Margin="0,0,0,10" />
+             xmlns:models="clr-namespace:MauiApp1.Models"
+             xmlns:viewModels="clr-namespace:MauiApp1.ViewModels"
+             x:Class="MauiApp1.Views.MainPage"
+             x:DataType="viewModels:MusicPlayerViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{DynamicResource Background}">
+    <Grid ColumnDefinitions="220,*"
+          RowDefinitions="*,112"
+          BackgroundColor="{DynamicResource Background}">
 
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Songs}" SelectionMode="None">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Grid Padding="10" ColumnDefinitions="*,Auto,Auto">
-                        <Label Grid.Column="0" Text="{Binding Title}" FontAttributes="Bold" VerticalOptions="Center" />
-                        <Button Grid.Column="1" Text="▶" Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.PlaySongCommand}" CommandParameter="{Binding .}" Margin="5,0" />
-                        <Button Grid.Column="2" Text="❌" Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RemoveSongCommand}" CommandParameter="{Binding .}" />
+        <Grid x:Name="SidebarPanel"
+              Grid.RowSpan="2"
+              BackgroundColor="{DynamicResource SidebarBackground}"
+              Padding="18,16"
+              RowDefinitions="Auto,*,Auto">
+            <HorizontalStackLayout Spacing="10">
+                <Border WidthRequest="28"
+                        HeightRequest="28"
+                        BackgroundColor="{DynamicResource Primary}"
+                        StrokeThickness="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8" />
+                    </Border.StrokeShape>
+                    <Label Text="&#x266A;"
+                           TextColor="White"
+                           FontSize="18"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="Xtify"
+                       TextColor="{DynamicResource OnSurface}"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout Grid.Row="1"
+                                 Margin="0,26,0,0"
+                                 Spacing="8">
+                <Button Text="Home" Command="{Binding ChangeSectionCommand}" CommandParameter="Home" Style="{StaticResource PrimaryButton}" />
+                <Button Text="Feed" Command="{Binding ChangeSectionCommand}" CommandParameter="Feed" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button Text="Library" Command="{Binding ChangeSectionCommand}" CommandParameter="Library" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button Text="Likes" Command="{Binding ChangeSectionCommand}" CommandParameter="Likes" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button Text="Playlists" Command="{Binding ChangeSectionCommand}" CommandParameter="Playlists" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button Text="Albums" Command="{Binding ChangeSectionCommand}" CommandParameter="Albums" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button Text="Artists" Command="{Binding ChangeSectionCommand}" CommandParameter="Artists" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button Text="Settings" Command="{Binding ChangeSectionCommand}" CommandParameter="Settings" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+            </VerticalStackLayout>
+
+            <Grid Grid.Row="2" ColumnDefinitions="44,*" ColumnSpacing="12">
+                <Grid WidthRequest="40"
+                      HeightRequest="40">
+                    <Border BackgroundColor="{DynamicResource Primary}"
+                            StrokeThickness="0"
+                            IsVisible="{Binding CurrentUserAvatarPath, Converter={StaticResource InverseBool}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="20" />
+                        </Border.StrokeShape>
+                        <Label Text="{Binding CurrentUserInitials}"
+                               TextColor="White"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <Image Source="{Binding CurrentUserAvatarPath}"
+                           Aspect="AspectFill"
+                           IsVisible="{Binding CurrentUserAvatarPath, Converter={StaticResource IsNotNullOrEmpty}}" />
+                </Grid>
+                <VerticalStackLayout Grid.Column="1"
+                                     VerticalOptions="Center"
+                                     Spacing="0">
+                    <HorizontalStackLayout Spacing="4">
+                        <Label Text="{Binding CurrentUserName}"
+                               TextColor="{DynamicResource OnSurface}"
+                               FontAttributes="Bold"
+                               FontSize="13" />
+                        <Label Text="{Binding CurrentUserBadge}"
+                               TextColor="#38BDF8"
+                               FontAttributes="Bold"
+                               FontSize="13" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding CurrentUserHandle}"
+                           TextColor="{DynamicResource SecondaryText}"
+                           FontSize="11" />
+                </VerticalStackLayout>
+            </Grid>
+        </Grid>
+
+        <ScrollView x:Name="ContentScrollView"
+                    Grid.Column="1">
+            <Grid x:Name="ContentPanel"
+                  Padding="28,24,28,24"
+                  RowDefinitions="Auto,Auto,*">
+                <Grid ColumnDefinitions="*,Auto"
+                      RowDefinitions="Auto,Auto">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding CurrentSection}"
+                               TextColor="{DynamicResource OnSurface}"
+                               FontSize="28"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding SongsCountText}"
+                               TextColor="{DynamicResource SecondaryText}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1"
+                            Text="Upload MP3"
+                            Command="{Binding PickSongCommand}"
+                            Style="{StaticResource PrimaryButton}"
+                            Padding="20,10" />
+                    <Grid Grid.Row="1"
+                          Grid.ColumnSpan="2"
+                          Margin="0,16,0,0"
+                          ColumnDefinitions="*,220"
+                          ColumnSpacing="12">
+                        <Entry Placeholder="{Binding SearchPlaceholder}"
+                               Text="{Binding SearchText}"
+                               BackgroundColor="{DynamicResource CardBackground}"
+                               TextColor="{DynamicResource OnSurface}"
+                               PlaceholderColor="{DynamicResource SecondaryText}"
+                               ClearButtonVisibility="WhileEditing" />
+                        <Picker Grid.Column="1"
+                                Title="Filter tracks"
+                                ItemsSource="{Binding SongFilters}"
+                                SelectedItem="{Binding SelectedSongFilter}"
+                                IsVisible="{Binding ShowSongFilter}"
+                                BackgroundColor="{DynamicResource CardBackground}"
+                                TextColor="{DynamicResource OnSurface}" />
                     </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                </Grid>
 
-        <HorizontalStackLayout Grid.Row="2" Spacing="10" Margin="0,10,0,0">
-            <Button Text="⏸ Pauză" Command="{Binding PauseCommand}" IsVisible="{Binding IsPlaying}" />
-            <Button Text="⏹ Oprește" Command="{Binding StopCommand}" IsVisible="{Binding IsPlaying}" />
-        </HorizontalStackLayout>
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,20,0,0"
+                                     Spacing="16"
+                                     IsVisible="{Binding IsHomeSection}">
+                    <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <Grid ColumnDefinitions="84,*" ColumnSpacing="16">
+                            <Border WidthRequest="84" HeightRequest="84" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <Label Text="&#x266A;" TextColor="White" FontSize="38" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                <Label Text="Your local streaming home" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="18" />
+                                <Label Text="Cauta rapid piese, filtreaza biblioteca si lucreaza cu datele salvate in SQL Server." TextColor="{DynamicResource SecondaryText}" FontSize="13" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Songs}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:LocalSong">
+                                <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="14">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="62,*,Auto,Auto" ColumnSpacing="12">
+                                        <Grid WidthRequest="62" HeightRequest="62">
+                                            <Border BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" IsVisible="{Binding CoverImagePath, Converter={StaticResource InverseBool}}">
+                                                <Border.StrokeShape>
+                                                    <RoundRectangle CornerRadius="10" />
+                                                </Border.StrokeShape>
+                                                <Label Text="&#x266A;" TextColor="White" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <Image Source="{Binding CoverImagePath}" Aspect="AspectFill" IsVisible="{Binding CoverImagePath, Converter={StaticResource IsNotNullOrEmpty}}" />
+                                        </Grid>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                            <Label Text="{Binding Title}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding Artist}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding DisplayAlbumTitle}" TextColor="{DynamicResource SecondaryText}" FontSize="11" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding FormattedDuration}" TextColor="{DynamicResource SecondaryText}" FontSize="11" HorizontalTextAlignment="End" />
+                                            <Label Text="{Binding FormattedPlayCount}" TextColor="{DynamicResource SecondaryText}" FontSize="11" HorizontalTextAlignment="End" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="3"
+                                                Text="&#x25B6;"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.PlaySongCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Style="{StaticResource PrimaryButton}"
+                                                WidthRequest="48"
+                                                HeightRequest="48" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,20,0,0"
+                                     Spacing="16"
+                                     IsVisible="{Binding IsFeedSection}">
+                    <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Share what you are listening to" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="18" />
+                            <Editor Text="{Binding NewPostCaption}" Placeholder="Write a status or talk about a track..." PlaceholderColor="{DynamicResource SecondaryText}" TextColor="{DynamicResource OnSurface}" AutoSize="TextChanges" BackgroundColor="{DynamicResource MutedPanel}" />
+                            <Button Text="Post update" Command="{Binding CreatePostCommand}" Style="{StaticResource PrimaryButton}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <VerticalStackLayout x:Name="FeedList"
+                                         BindableLayout.ItemsSource="{Binding FeedPosts}"
+                                         Spacing="14">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:FeedPost">
+                                <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="12">
+                                        <Grid ColumnDefinitions="44,*,Auto">
+                                            <Grid WidthRequest="40" HeightRequest="40">
+                                                <Border BackgroundColor="{Binding AccentHex}"
+                                                        StrokeThickness="0"
+                                                        IsVisible="{Binding AvatarPath, Converter={StaticResource InverseBool}}">
+                                                    <Border.StrokeShape>
+                                                        <RoundRectangle CornerRadius="20" />
+                                                    </Border.StrokeShape>
+                                                    <Label Text="{Binding Initials}" TextColor="White" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" />
+                                                </Border>
+                                                <Border StrokeThickness="0"
+                                                        IsVisible="{Binding AvatarPath, Converter={StaticResource IsNotNullOrEmpty}}">
+                                                    <Border.StrokeShape>
+                                                        <RoundRectangle CornerRadius="20" />
+                                                    </Border.StrokeShape>
+                                                    <Image Source="{Binding AvatarPath}" Aspect="AspectFill" />
+                                                </Border>
+                                            </Grid>
+                                            <VerticalStackLayout Grid.Column="1" Margin="10,0,0,0" Spacing="0">
+                                                <HorizontalStackLayout Spacing="4">
+                                                    <Label Text="{Binding DisplayName}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" />
+                                                    <Label Text="&#x2713;" TextColor="#38BDF8" IsVisible="{Binding IsVerifiedArtist}" />
+                                                </HorizontalStackLayout>
+                                                <Label Text="{Binding UserName}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2" Text="{Binding FormattedViews}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                        </Grid>
+                                        <Label Text="{Binding Caption}" TextColor="{DynamicResource OnSurface}" />
+                                        <Border BackgroundColor="{DynamicResource MutedPanel}" StrokeThickness="0" Padding="14">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="8" />
+                                            </Border.StrokeShape>
+                                            <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                                                <Border WidthRequest="50" HeightRequest="50" BackgroundColor="{Binding AccentHex}" StrokeThickness="0" IsVisible="{Binding CoverImagePath, Converter={StaticResource InverseBool}}">
+                                                    <Border.StrokeShape>
+                                                        <RoundRectangle CornerRadius="8" />
+                                                    </Border.StrokeShape>
+                                                    <Label Text="&#x25B6;" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                                                </Border>
+                                                <Image Source="{Binding CoverImagePath}" Aspect="AspectFill" IsVisible="{Binding CoverImagePath, Converter={StaticResource IsNotNullOrEmpty}}" />
+                                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                                    <Label Text="{Binding SongTitle}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" />
+                                                    <Label Text="{Binding ArtistName}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="2" Text="{Binding FormattedDuration}" TextColor="{DynamicResource SecondaryText}" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,20,0,0"
+                                     Spacing="12"
+                                     IsVisible="{Binding IsLibrarySection}">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Songs}" Spacing="12">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:LocalSong">
+                                <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="16">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="12">
+                                        <Grid ColumnDefinitions="70,*,Auto" ColumnSpacing="14">
+                                            <Grid WidthRequest="70" HeightRequest="70">
+                                                <Border BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" IsVisible="{Binding CoverImagePath, Converter={StaticResource InverseBool}}">
+                                                    <Border.StrokeShape>
+                                                        <RoundRectangle CornerRadius="10" />
+                                                    </Border.StrokeShape>
+                                                    <Label Text="&#x266A;" TextColor="White" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                                                </Border>
+                                                <Image Source="{Binding CoverImagePath}" Aspect="AspectFill" IsVisible="{Binding CoverImagePath, Converter={StaticResource IsNotNullOrEmpty}}" />
+                                            </Grid>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                                <Label Text="{Binding Title}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="16" />
+                                                <Label Text="{Binding Artist}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                                <Label Text="{Binding DisplayAlbumTitle}" TextColor="{DynamicResource SecondaryText}" FontSize="11" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
+                                                <Button Text="&#x25B6;"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.PlaySongCommand}"
+                                                        CommandParameter="{Binding .}"
+                                                        Style="{StaticResource PrimaryButton}" />
+                                                <Button Text="Remove"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RemoveSongCommand}"
+                                                        CommandParameter="{Binding .}"
+                                                        BackgroundColor="#991B1B"
+                                                        TextColor="White" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                        <HorizontalStackLayout Spacing="20">
+                                            <Label Text="{Binding FormattedDuration, StringFormat='Duration: {0}'}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding FormattedPlayCount}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Button Text="Like"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleLikeCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="Transparent"
+                                                    TextColor="{DynamicResource Primary}" />
+                                            <Button Text="Cover"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.PickCoverCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="Transparent"
+                                                    TextColor="{DynamicResource SecondaryText}" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,20,0,0"
+                                     Spacing="12"
+                                     IsVisible="{Binding IsLikesSection}">
+                    <Label Text="Tracks you have liked" TextColor="{DynamicResource SecondaryText}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding LikedSongs}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:LocalSong">
+                                <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="14">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <VerticalStackLayout Spacing="3">
+                                            <Label Text="{Binding Title}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" />
+                                            <Label Text="{Binding Artist}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="1"
+                                                Text="&#x25B6;"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.PlaySongCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Style="{StaticResource PrimaryButton}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,20,0,0"
+                                     Spacing="14"
+                                     IsVisible="{Binding IsPlaylistsSection}">
+                    <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Create playlist" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="18" />
+                            <Entry Text="{Binding NewPlaylistName}" Placeholder="Playlist name" PlaceholderColor="{DynamicResource SecondaryText}" TextColor="{DynamicResource OnSurface}" BackgroundColor="{DynamicResource MutedPanel}" />
+                            <Entry Text="{Binding NewPlaylistDescription}" Placeholder="Short description" PlaceholderColor="{DynamicResource SecondaryText}" TextColor="{DynamicResource OnSurface}" BackgroundColor="{DynamicResource MutedPanel}" />
+                            <Button Text="Create playlist" Command="{Binding CreatePlaylistCommand}" Style="{StaticResource PrimaryButton}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Playlists}" Spacing="14">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:PlaylistSummary">
+                                <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="70,*,Auto" ColumnSpacing="16">
+                                        <Border WidthRequest="70" HeightRequest="70" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="10" />
+                                            </Border.StrokeShape>
+                                            <Label Text="&#x266B;" TextColor="White" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                            <Label Text="{Binding Name}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="16" />
+                                            <Label Text="{Binding OwnerName}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding Description}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding TrackCount, StringFormat='{}{0} tracks'}" TextColor="{DynamicResource SecondaryText}" FontSize="11" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="2"
+                                                Text="Delete"
+                                                IsVisible="{Binding IsEditable}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeletePlaylistCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="#991B1B"
+                                                TextColor="White" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,20,0,0"
+                                     Spacing="14"
+                                     IsVisible="{Binding IsAlbumsSection}">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Albums}" Spacing="14">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:AlbumSummary">
+                                <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="72,*,Auto" ColumnSpacing="16">
+                                        <Border WidthRequest="72" HeightRequest="72" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="12" />
+                                            </Border.StrokeShape>
+                                            <Label Text="&#x25FC;" TextColor="White" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                            <Label Text="{Binding Title}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="16" />
+                                            <Label Text="{Binding ArtistName}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding ReleaseYear, StringFormat='Released {0}'}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding TrackCount, StringFormat='{}{0} tracks'}" TextColor="{DynamicResource SecondaryText}" FontSize="11" />
+                                            <Label Text="{Binding FormattedLikeCount}" TextColor="{DynamicResource SecondaryText}" FontSize="11" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="2"
+                                                Text="{Binding LikeButtonText}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleAlbumLikeCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Style="{StaticResource PrimaryButton}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,20,0,0"
+                                     Spacing="14"
+                                     IsVisible="{Binding IsArtistsSection}">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Artists}" Spacing="14">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:ArtistProfile">
+                                <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="14">
+                                        <Border WidthRequest="64" HeightRequest="64" BackgroundColor="{Binding AccentHex}" StrokeThickness="0">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="32" />
+                                            </Border.StrokeShape>
+                                            <Label Text="{Binding Initials}" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                            <HorizontalStackLayout Spacing="4">
+                                                <Label Text="{Binding DisplayName}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="16" />
+                                                <Label Text="&#x2713;" TextColor="#38BDF8" IsVisible="{Binding IsVerifiedArtist}" />
+                                            </HorizontalStackLayout>
+                                            <Label Text="{Binding UserName}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding Genre}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding Bio}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                            <Label Text="{Binding FormattedListeners}" TextColor="{DynamicResource SecondaryText}" FontSize="11" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="2"
+                                                Text="{Binding FollowButtonText}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleFollowArtistCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Style="{StaticResource PrimaryButton}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,20,0,0"
+                                     Spacing="16"
+                                     IsVisible="{Binding IsSettingsSection}">
+                    <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="Profile" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="18" />
+                            <HorizontalStackLayout Spacing="14">
+                                <Grid WidthRequest="72" HeightRequest="72">
+                                    <Border BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" IsVisible="{Binding CurrentUserAvatarPath, Converter={StaticResource InverseBool}}">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="36" />
+                                        </Border.StrokeShape>
+                                        <Label Text="{Binding CurrentUserInitials}" TextColor="White" FontAttributes="Bold" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                    <Image Source="{Binding CurrentUserAvatarPath}" Aspect="AspectFill" IsVisible="{Binding CurrentUserAvatarPath, Converter={StaticResource IsNotNullOrEmpty}}" />
+                                </Grid>
+                                <VerticalStackLayout VerticalOptions="Center" Spacing="4">
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Label Text="{Binding CurrentUserName}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" />
+                                        <Label Text="{Binding CurrentUserBadge}" TextColor="#38BDF8" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding CurrentUserHandle}" TextColor="{DynamicResource SecondaryText}" />
+                                    <Button Text="Change profile picture" Command="{Binding ChangeProfileImageCommand}" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="Appearance" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="18" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Dark mode" TextColor="{DynamicResource OnSurface}" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding IsDarkTheme}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Large player artwork" TextColor="{DynamicResource OnSurface}" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding UseLargeArtwork}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border BackgroundColor="{DynamicResource CardBackground}" StrokeThickness="0" Padding="18">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="14">
+                            <Label Text="Database" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="18" />
+                            <Label Text="{Binding DatabaseConnectionLabel}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                            <Label Text="{Binding DatabaseSummary}" TextColor="{DynamicResource OnSurface}" FontSize="12" LineBreakMode="WordWrap" />
+                            <Button Text="Refresh database view"
+                                    Command="{Binding RefreshCommand}"
+                                    BackgroundColor="{DynamicResource MutedPanel}"
+                                    TextColor="{DynamicResource OnSurface}" />
+
+                            <Label Text="Saved users" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" FontSize="16" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Users}" Spacing="10">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:User">
+                                        <Border BackgroundColor="{DynamicResource MutedPanel}" StrokeThickness="0" Padding="12">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="8" />
+                                            </Border.StrokeShape>
+                                            <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                                                <Grid WidthRequest="40" HeightRequest="40">
+                                                    <Border BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" IsVisible="{Binding AvatarUrl, Converter={StaticResource InverseBool}}">
+                                                        <Border.StrokeShape>
+                                                            <RoundRectangle CornerRadius="20" />
+                                                        </Border.StrokeShape>
+                                                        <Label Text="U" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                                                    </Border>
+                                                    <Image Source="{Binding AvatarUrl}" Aspect="AspectFill" IsVisible="{Binding AvatarUrl, Converter={StaticResource IsNotNullOrEmpty}}" />
+                                                </Grid>
+                                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                    <HorizontalStackLayout Spacing="4">
+                                                        <Label Text="{Binding FullName}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" />
+                                                        <Label Text="&#x2713;" TextColor="#38BDF8" IsVisible="{Binding IsVerifiedArtist}" />
+                                                    </HorizontalStackLayout>
+                                                    <Label Text="{Binding Username, StringFormat='@{0}'}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                                                    <Label Text="{Binding Email}" TextColor="{DynamicResource SecondaryText}" FontSize="12" LineBreakMode="TailTruncation" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="2"
+                                                       Text="{Binding Id}"
+                                                       TextColor="{DynamicResource SecondaryText}"
+                                                       FontSize="11"
+                                                       VerticalOptions="Start" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Button Text="Log out" Command="{Binding LogoutCommand}" BackgroundColor="#7F1D1D" TextColor="White" />
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+
+        <Grid x:Name="PlayerBar"
+              Grid.Row="1"
+              Grid.Column="1"
+              BackgroundColor="{DynamicResource CardBackground}"
+              Padding="16,12"
+              ColumnDefinitions="*,Auto,*">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Grid WidthRequest="{Binding PlayerArtworkSize}"
+                      HeightRequest="{Binding PlayerArtworkSize}">
+                    <Border BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" IsVisible="{Binding CurrentSongCoverPath, Converter={StaticResource InverseBool}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <Label Text="&#x266A;" TextColor="White" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Image Source="{Binding CurrentSongCoverPath}" Aspect="AspectFill" IsVisible="{Binding CurrentSongCoverPath, Converter={StaticResource IsNotNullOrEmpty}}" />
+                </Grid>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding CurrentSongTitle}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding CurrentSongArtist}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                    <Label Text="{Binding CurrentSongAlbum}" TextColor="{DynamicResource SecondaryText}" FontSize="11" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Center">
+                <Button Text="&#x23EE;" Command="{Binding SkipPreviousCommand}" BackgroundColor="Transparent" TextColor="{DynamicResource SecondaryText}" />
+                <Button Text="{Binding PlayPauseIcon}" Command="{Binding PlayPauseCommand}" Style="{StaticResource PrimaryButton}" WidthRequest="46" HeightRequest="46" />
+                <Button Text="&#x23ED;" Command="{Binding SkipNextCommand}" BackgroundColor="Transparent" TextColor="{DynamicResource SecondaryText}" />
+                <Button Text="&#x23F9;" Command="{Binding StopCommand}" BackgroundColor="Transparent" TextColor="{DynamicResource SecondaryText}" />
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Label Text="{Binding CurrentPositionText}" TextColor="{DynamicResource SecondaryText}" FontSize="12" VerticalOptions="Center" />
+                    <Slider Grid.Column="1" Minimum="0" Maximum="{Binding TotalDuration}" Value="{Binding CurrentPosition, Mode=TwoWay}" />
+                    <Label Grid.Column="2" Text="{Binding TotalDurationText}" TextColor="{DynamicResource SecondaryText}" FontSize="12" VerticalOptions="Center" />
+                </Grid>
+                <Label Text="{Binding CurrentSongPlayCountText, StringFormat='{}{0} plays'}"
+                       TextColor="{DynamicResource SecondaryText}"
+                       FontSize="11"
+                       HorizontalTextAlignment="End" />
+            </VerticalStackLayout>
+        </Grid>
     </Grid>
 </ContentPage>
+
