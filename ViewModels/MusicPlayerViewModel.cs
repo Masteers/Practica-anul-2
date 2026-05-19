@@ -37,6 +37,7 @@ public class MusicPlayerViewModel : BindableObject
     private string _searchText = string.Empty;
     private string _selectedSongFilter = "All songs";
     private bool _useLargeArtwork = Preferences.Get("xtify_large_artwork", false);
+    private bool _enableAnimations = Preferences.Get("xtify_enable_animations", true);
     private bool _isBusy;
 
     public ObservableCollection<LocalSong> Songs { get; } = [];
@@ -238,6 +239,20 @@ public class MusicPlayerViewModel : BindableObject
             Preferences.Set("xtify_large_artwork", value);
             OnPropertyChanged();
             OnPropertyChanged(nameof(PlayerArtworkSize));
+        }
+    }
+
+    public bool EnableAnimations
+    {
+        get => _enableAnimations;
+        set
+        {
+            if (_enableAnimations == value)
+                return;
+
+            _enableAnimations = value;
+            Preferences.Set("xtify_enable_animations", value);
+            OnPropertyChanged();
         }
     }
 

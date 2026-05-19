@@ -40,14 +40,14 @@
             <VerticalStackLayout Grid.Row="1"
                                  Margin="0,26,0,0"
                                  Spacing="8">
-                <Button Text="Home" Command="{Binding ChangeSectionCommand}" CommandParameter="Home" Style="{StaticResource PrimaryButton}" />
-                <Button Text="Feed" Command="{Binding ChangeSectionCommand}" CommandParameter="Feed" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
-                <Button Text="Library" Command="{Binding ChangeSectionCommand}" CommandParameter="Library" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
-                <Button Text="Likes" Command="{Binding ChangeSectionCommand}" CommandParameter="Likes" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
-                <Button Text="Playlists" Command="{Binding ChangeSectionCommand}" CommandParameter="Playlists" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
-                <Button Text="Albums" Command="{Binding ChangeSectionCommand}" CommandParameter="Albums" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
-                <Button Text="Artists" Command="{Binding ChangeSectionCommand}" CommandParameter="Artists" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
-                <Button Text="Settings" Command="{Binding ChangeSectionCommand}" CommandParameter="Settings" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button x:Name="HomeButton" Text="Home" Command="{Binding ChangeSectionCommand}" CommandParameter="Home" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button x:Name="FeedButton" Text="Feed" Command="{Binding ChangeSectionCommand}" CommandParameter="Feed" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button x:Name="LibraryButton" Text="Library" Command="{Binding ChangeSectionCommand}" CommandParameter="Library" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button x:Name="LikesButton" Text="Likes" Command="{Binding ChangeSectionCommand}" CommandParameter="Likes" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button x:Name="PlaylistsButton" Text="Playlists" Command="{Binding ChangeSectionCommand}" CommandParameter="Playlists" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button x:Name="AlbumsButton" Text="Albums" Command="{Binding ChangeSectionCommand}" CommandParameter="Albums" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button x:Name="ArtistsButton" Text="Artists" Command="{Binding ChangeSectionCommand}" CommandParameter="Artists" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
+                <Button x:Name="SettingsButton" Text="Settings" Command="{Binding ChangeSectionCommand}" CommandParameter="Settings" BackgroundColor="{DynamicResource MutedPanel}" TextColor="{DynamicResource OnSurface}" />
             </VerticalStackLayout>
 
             <Grid Grid.Row="2" ColumnDefinitions="44,*" ColumnSpacing="12">
@@ -97,7 +97,8 @@
                 <Grid ColumnDefinitions="*,Auto"
                       RowDefinitions="Auto,Auto">
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="{Binding CurrentSection}"
+                        <Label x:Name="SectionTitleLabel"
+                               Text="{Binding CurrentSection}"
                                TextColor="{DynamicResource OnSurface}"
                                FontSize="28"
                                FontAttributes="Bold" />
@@ -532,6 +533,10 @@
                                 <Label Text="Large player artwork" TextColor="{DynamicResource OnSurface}" VerticalOptions="Center" />
                                 <Switch Grid.Column="1" IsToggled="{Binding UseLargeArtwork}" />
                             </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Spark animations" TextColor="{DynamicResource OnSurface}" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding EnableAnimations}" />
+                            </Grid>
                         </VerticalStackLayout>
                     </Border>
 
@@ -610,7 +615,16 @@
                     <Image Source="{Binding CurrentSongCoverPath}" Aspect="AspectFill" IsVisible="{Binding CurrentSongCoverPath, Converter={StaticResource IsNotNullOrEmpty}}" />
                 </Grid>
                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                    <Label Text="{Binding CurrentSongTitle}" TextColor="{DynamicResource OnSurface}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                    <Grid x:Name="NowPlayingTitleHost"
+                          HorizontalOptions="Fill"
+                          IsClippedToBounds="True"
+                          SizeChanged="NowPlayingTitleHost_OnSizeChanged">
+                        <Label x:Name="NowPlayingTitleLabel"
+                               Text="{Binding CurrentSongTitle}"
+                               TextColor="{DynamicResource OnSurface}"
+                               FontAttributes="Bold"
+                               LineBreakMode="NoWrap" />
+                    </Grid>
                     <Label Text="{Binding CurrentSongArtist}" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
                     <Label Text="{Binding CurrentSongAlbum}" TextColor="{DynamicResource SecondaryText}" FontSize="11" />
                 </VerticalStackLayout>
