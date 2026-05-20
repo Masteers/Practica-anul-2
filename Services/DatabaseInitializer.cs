@@ -1,3 +1,4 @@
+using Acornima.Ast;
 using Microsoft.Data.SqlClient;
 
 namespace MauiApp1.Services;
@@ -252,8 +253,7 @@ public class DatabaseInitializer
         await using var stream = await FileSystem.OpenAppPackageFileAsync("XtifyDB.sql");
         using var reader = new StreamReader(stream);
         return await reader.ReadToEndAsync();
-    }
-
+    } //i dunno
     private static async Task EnsureColumnAsync(SqlConnection connection, string tableName, string columnName, string alterSql)
     {
         const string sql = """
@@ -303,7 +303,6 @@ public class DatabaseInitializer
         command.Parameters.AddWithValue("@ViewName", viewName);
         return Convert.ToInt32(await command.ExecuteScalarAsync()) > 0;
     }
-
     private static async Task ExecuteNonQueryAsync(SqlConnection connection, string sql)
     {
         await using var command = new SqlCommand(sql, connection);
